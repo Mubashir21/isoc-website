@@ -13,6 +13,7 @@ import { CalendarDays, Download, Printer, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getDate, fetchPrayerTimes, fetchIqamaTimes } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PrayerTimesUnavailable } from "@/components/prayertimes-unavailable";
 
 interface MonthlyPrayerTimesProps {
   currentDate?: Date;
@@ -36,6 +37,8 @@ export function MonthlyPrayerTimes({
       const date = new Date(year, month, day);
       const dateStr = getDate(date);
       const prayerTimes = fetchPrayerTimes(dateStr);
+      if (!prayerTimes) continue;
+
       const iqamaTimes = fetchIqamaTimes(
         prayerTimes.prayerTimes,
         prayerTimes.info.hijri,
@@ -387,7 +390,7 @@ export function MonthlyPrayerTimes({
 
           <Button
             onClick={exportToPDF}
-            disabled={isExporting}
+            disabled={isExporting || monthlyData.length === 0}
             className="gap-2 w-full sm:w-auto mr-6"
             size="sm"
           >
@@ -405,7 +408,18 @@ export function MonthlyPrayerTimes({
           </Button>
         </DialogHeader>
 
-        <div className="overflow-auto flex-1 p-2 sm:p-4">
+        {monthlyData.length === 0 && (
+          <div className="p-4">
+            <PrayerTimesUnavailable />
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "overflow-auto flex-1 p-2 sm:p-4",
+            monthlyData.length === 0 && "hidden",
+          )}
+        >
           {/* Mobile View - Cards */}
           <div className="block lg:hidden space-y-3">
             {/* Mobile Legend */}

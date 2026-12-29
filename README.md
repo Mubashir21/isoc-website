@@ -79,6 +79,24 @@ NEXT_PUBLIC_POSTHOG_HOST=
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
+# Updating Prayer Times
+
+Prayer times are stored per year in `public/data/prayertimes_<year>.json` and loaded in `lib/utils.ts`. If a date has no data, the site shows a "not available yet" message.
+
+The campus is in the Hulu Langat district. Selangor switched from three zones to one per district on 1 January 2027, so the JAKIM e-Solat zone is now `SGR04` (it was `SGR01`, which now means Hulu Selangor).
+
+2027 comes from the [Selangor Mufti's Hulu Langat timetable](https://www.muftiselangor.gov.my/takwim-solat/), which is published before the new year. e-Solat's yearly feed only has the current year.
+
+```bash
+node scripts/fetch-prayer-times.js          # compare with e-Solat, or create this year's file if missing
+node scripts/fetch-prayer-times.js --write  # overwrite with e-Solat's times
+node scripts/test-prayer-times.js 2027      # check a year's file
+```
+
+For a new year, also import the file in `lib/utils.ts`.
+
+Hijri dates can move once Ramadan, Syawal and Zulhijjah are officially announced. The Isha iqamah and Qiyam ul Layl follow the `Rmdn.` dates, so correct the file if the announcement differs.
+
 # Want to Contribute?
 
 1. Fork the repository.

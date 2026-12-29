@@ -1,14 +1,22 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import prayerTimes from "../public/data/prayertimes_2026.json";
+import prayerTimes2026 from "../public/data/prayertimes_2026.json";
+import prayerTimes2027 from "../public/data/prayertimes_2027.json";
 import {
   PrayerTimesJSON,
   PrayerTimesData,
   PrayerTimes,
 } from "@/lib/definitions";
-const typedPrayerTimes: PrayerTimesJSON = prayerTimes as PrayerTimesJSON;
 
-export function fetchPrayerTimes(date: string): PrayerTimesJSON[string] {
+// Both years are loaded so the page keeps working across New Year.
+// To add a year, see "Updating Prayer Times" in the README.
+const typedPrayerTimes: PrayerTimesJSON = {
+  ...prayerTimes2026,
+  ...prayerTimes2027,
+};
+
+// Returns undefined when there is no data for the date
+export function fetchPrayerTimes(date: string): PrayerTimesData | undefined {
   return typedPrayerTimes[date];
 }
 
