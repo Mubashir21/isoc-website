@@ -1,5 +1,5 @@
 // Prayer Times & Iqamah Test Script
-// Run with: node scripts/test-prayer-times.js
+// Run with: node scripts/test-prayer-times.js [year]   (defaults to this year)
 //
 // Iqamah rules (from fetchIqamaTimes in lib/utils.ts):
 //   Fajr:    adhan + 25 min
@@ -11,7 +11,8 @@
 // Qiyam ul Layl rules (last 10 nights of Ramadan only):
 //   Fixed at 02:30 — must be after Isha iqamah and before Fajr adhan
 
-const data = require("../public/data/prayertimes_2026.json");
+const YEAR = Number(process.argv[2]) || new Date().getFullYear();
+const data = require(`../public/data/prayertimes_${YEAR}.json`);
 
 const IQAMAH_OFFSETS = { Fajr: 25, Dhuhr: 15, Asr: 15, Maghrib: 10, Isha: 15 };
 const RAMADAN_ISHA_FIXED = "21:15";
@@ -40,7 +41,38 @@ function isRamadanMonth(hijri) {
   return hijri.toLowerCase().includes("rmdn");
 }
 
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function dateKey(date) {
+  return `${String(date.getDate()).padStart(2, "0")} ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 const issues = [];
+
+// 0. Check every day of the year is there, with the right weekday, and that
+//    Hijri days run on (next day, or day 1 after a 29- or 30-day month)
+let prevHijriDay = null;
+for (let d = new Date(YEAR, 0, 1); d.getFullYear() === YEAR; d.setDate(d.getDate() + 1)) {
+  const key = dateKey(d);
+  if (!data[key]) {
+    issues.push(`[${key}] MISSING day`);
+    prevHijriDay = null;
+    continue;
+  }
+  const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
+  if (data[key].info.day !== weekday) {
+    issues.push(`[${key}] day is "${data[key].info.day}", expected "${weekday}"`);
+  }
+  const hijriDay = parseInt(data[key].info.hijri, 10);
+  if (
+    prevHijriDay !== null &&
+    hijriDay !== prevHijriDay + 1 &&
+    !(hijriDay === 1 && prevHijriDay >= 29)
+  ) {
+    issues.push(`[${key}] Hijri day jumped from ${prevHijriDay} to ${hijriDay}`);
+  }
+  prevHijriDay = hijriDay;
+}
 const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 
 let prevDate = null;
@@ -135,7 +167,7 @@ for (const [date, entry] of Object.entries(data)) {
 
 // Print results
 console.log("=".repeat(60));
-console.log("PRAYER TIMES TEST — 2026");
+console.log("PRAYER TIMES TEST — " + YEAR);
 console.log("=".repeat(60));
 console.log(`Dates checked: ${Object.keys(data).length}`);
 console.log(`Issues found:  ${issues.length}`);
@@ -147,12 +179,12 @@ if (issues.length === 0) {
   console.log("\nISSUES:\n");
   issues.forEach((issue) => console.log("  ✗ " + issue));
   console.log();
+  process.exitCode = 1;
 }
 
 // Print sample: today's times
 const today = new Date();
-const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const todayKey = `${String(today.getDate()).padStart(2, "0")} ${months[today.getMonth()]} ${today.getFullYear()}`;
+const todayKey = dateKey(today);
 const todayData = data[todayKey];
 
 if (todayData) {

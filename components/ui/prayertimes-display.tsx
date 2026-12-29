@@ -6,7 +6,7 @@ import DateDisplay from "@/components/ui/date-display";
 import { PrayerList } from "@/components/prayer-list";
 import { CountdownDisplay } from "@/components/ui/countdown-timer";
 import { RamadanSection } from "@/components/ramadan-section";
-import { PrayerCardSkeleton } from "../skeletons";
+import { PrayerTimesUnavailable } from "@/components/prayertimes-unavailable";
 import { AlertCircle } from "lucide-react";
 
 interface PrayerTimesDisplayProps {
@@ -16,14 +16,18 @@ interface PrayerTimesDisplayProps {
 export function PrayerTimesDisplay({ selectedDate }: PrayerTimesDisplayProps) {
   const prayerData = usePrayerTimes(selectedDate);
   const countdown = useCountdown(
-    prayerData.nextPrayerInfo,
-    prayerData.iqamaTimes,
-    prayerData.currentTime,
+    prayerData?.nextPrayerInfo,
+    prayerData?.iqamaTimes,
+    prayerData?.currentTime,
   );
 
-  // Show skeleton while loading
+  // No data for this date (e.g. next year's times haven't been added yet)
   if (!prayerData) {
-    return <PrayerCardSkeleton />;
+    return (
+      <CardContent className="py-6">
+        <PrayerTimesUnavailable />
+      </CardContent>
+    );
   }
 
   // Determine if viewing past or future date

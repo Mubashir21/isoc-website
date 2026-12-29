@@ -22,6 +22,8 @@ export function usePrayerTimes(selectedDate?: Date) {
   const prayerData = useMemo(() => {
     const date = selectedDate ? getDate(selectedDate) : getDate(currentTime);
     const prayerTimes = fetchPrayerTimes(date);
+    if (!prayerTimes) return null;
+
     const iqamaTimes = fetchIqamaTimes(
       prayerTimes.prayerTimes,
       prayerTimes.info.hijri,
