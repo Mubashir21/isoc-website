@@ -4,10 +4,10 @@ import { useMemo } from "react";
 export function useCountdown(
   nextPrayerInfo: any,
   iqamaTimes: any,
-  currentTime: Date,
+  currentTime: Date | undefined,
 ) {
   return useMemo(() => {
-    if (!nextPrayerInfo) return null;
+    if (!nextPrayerInfo || !currentTime) return null;
 
     // Convert current time to Malaysia time (UTC+8)
     const malaysiaTime = new Date(
