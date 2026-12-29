@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, fetchPrayerTimes, getDate } from "@/lib/utils";
 import {
   Card,
   CardDescription,
@@ -107,9 +107,7 @@ export function PrayerCard({ className, ...props }: CardProps) {
                       mode="single"
                       selected={selectedDate || new Date()}
                       onSelect={handleDateSelect}
-                      disabled={(date) =>
-                        date.getFullYear() !== new Date().getFullYear()
-                      }
+                      disabled={(date) => !fetchPrayerTimes(getDate(date))}
                       initialFocus
                     />
                   </div>
